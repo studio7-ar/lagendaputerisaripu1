@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,6 +9,8 @@
     <link rel="icon" type="image/png" href="assets/logos/logo.png">
     <link rel="stylesheet" href="css/style.css">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
@@ -18,7 +19,7 @@
     <!-- NAVIGATION BAR -->
 
     <header class="header">
-        <nav class="navbar">
+        <nav class="navbar" aria-label="Primary navigation">
 
             <a href="#home" class="brand">
                 <img src="assets/logos/logo.png" alt="Puteri Saripu Logo">
@@ -26,7 +27,9 @@
             </a>
 
             <button class="menu-toggle" id="menuToggle"
+                type="button"
                 aria-label="Open navigation"
+                aria-controls="navLinks"
                 aria-expanded="false">
                 ☰
             </button>
@@ -97,10 +100,8 @@
 
         <div class="hero-image">
 
-            <!-- INSERT BOOK COVER HERE -->
-
-           <img src="assets/images/Coverbuku.png"
-     alt="The Legend of Puteri Saripu Book Cover">
+            <img src="assets/images/Coverbuku.png"
+                 alt="The Legend of Puteri Saripu Book Cover">
 
         </div>
 
@@ -151,8 +152,8 @@
 
             <article class="character-card">
 
-               <img src="assets/characters/Mom.jpg"
-     alt="Puteri Saripu">
+                <img src="assets/characters/Mom.jpg"
+                     alt="Puteri Saripu">
 
                 <h3>Puteri Saripu</h3>
 
@@ -164,8 +165,8 @@
 
             <article class="character-card">
 
-               <img src="assets/characters/Dad.jpg"
-     alt="Raja Wawigan Anum">
+                <img src="assets/characters/Dad.jpg"
+                     alt="Raja Wawigan Anum">
 
                 <h3>Raja Wawigan Anum</h3>
 
@@ -178,7 +179,7 @@
             <article class="character-card">
 
                 <img src="assets/characters/Putera.jpg"
-     alt="Putera Wulan Gandin">
+                     alt="Putera Wulan Gandin">
 
                 <h3>Putera Wulan Gandin</h3>
 
@@ -260,7 +261,7 @@
 
                 <p>Experience the story through English narration.</p>
 
-                <button class="audio-button" disabled>
+                <button class="audio-button" type="button" disabled>
                     Audio Available
                 </button>
 
@@ -279,7 +280,7 @@
 
                 <p>Enjoy the story through Malay narration.</p>
 
-                <button class="audio-button" disabled>
+                <button class="audio-button" type="button" disabled>
                     Audio Available
                 </button>
 
@@ -298,7 +299,7 @@
 
                 <p>Discover the story through Sabah's native language.</p>
 
-                <button class="audio-button" disabled>
+                <button class="audio-button" type="button" disabled>
                     Audio Coming Soon
                 </button>
 

@@ -1,4 +1,3 @@
-
 import { loadGLTF } from "../libs/loader.js";
 
 // ======================================================
@@ -93,16 +92,12 @@ let ignoreNextPointerMove = false;
 // 4. NARRATION
 // ======================================================
 
-
 function narrationURL(sceneNumber, language) {
   const formattedScene = String(sceneNumber).padStart(2, "0");
-
   return `${AUDIO_BASE}scene${formattedScene}-${language}.mp3`;
 }
 
-
 function playNarration(targetIndex) {
-
   narrationAudio.pause();
   narrationAudio.currentTime = 0;
 
@@ -123,14 +118,11 @@ function playNarration(targetIndex) {
     })
     .catch((error) => {
       narrationNeedsTap = true;
-
       console.warn("Narration requires user interaction:", error);
-
       statusText.textContent =
         "Scene detected. Tap the screen once to play narration.";
     });
 }
-
 
 function stopNarration() {
   narrationAudio.pause();
@@ -141,7 +133,6 @@ function stopNarration() {
 languageButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const language = button.dataset.language;
-
     if (!language) return;
 
     selectedLanguage = language;
@@ -219,49 +210,31 @@ function setModelOpacity(model, opacity) {
 // ======================================================
 
 function getModel(targetIndex) {
-
   const modelURL = SCENE_MODELS[targetIndex];
 
   if (!modelURL) {
     return Promise.reject(
-      new Error(
-        `No model assigned to Scene ${targetIndex + 1}`
-      )
+      new Error(`No model assigned to Scene ${targetIndex + 1}`)
     );
   }
 
   if (!modelCache.has(targetIndex)) {
-
-    console.log(
-      `Loading Scene ${targetIndex + 1}:`,
-      modelURL
-    );
+    console.log(`Loading Scene ${targetIndex + 1}:`, modelURL);
 
     const promise = loadGLTF(modelURL)
       .then((gltf) => {
-
         if (!gltf || !gltf.scene) {
           throw new Error(
             `Scene ${targetIndex + 1} contains no valid 3D model.`
           );
         }
 
-        console.log(
-          `Scene ${targetIndex + 1} loaded successfully.`
-        );
-
+        console.log(`Scene ${targetIndex + 1} loaded successfully.`);
         return gltf;
-
       })
       .catch((error) => {
-
-        console.error(
-          `Failed to load Scene ${targetIndex + 1}:`,
-          error
-        );
-
+        console.error(`Failed to load Scene ${targetIndex + 1}:`, error);
         modelCache.delete(targetIndex);
-
         throw error;
       });
 
@@ -270,7 +243,6 @@ function getModel(targetIndex) {
 
   return modelCache.get(targetIndex);
 }
-
 
 // ======================================================
 // 7. RESET CONTROLS
@@ -285,9 +257,7 @@ function clearPointerState() {
 function resetModelControls(state) {
   state.controlGroup.rotation.set(0, 0, 0);
   state.zoom = 1;
-
   state.controlGroup.scale.setScalar(MODEL_SCALE);
-
   clearPointerState();
 }
 
@@ -300,8 +270,7 @@ async function prepareScene(targetIndex) {
     return sceneStates.get(targetIndex);
   }
 
-  statusText.textContent =
-    `Loading Scene ${targetIndex + 1}...`;
+  statusText.textContent = `Loading Scene ${targetIndex + 1}...`;
 
   const gltf = await getModel(targetIndex);
   const model = gltf.scene;
@@ -311,31 +280,17 @@ async function prepareScene(targetIndex) {
 
   prepareModelMaterials(model);
 
-  // This root follows the marker.
-  // Do not rotate or scale this group.
-
   const modelRoot = new THREE.Group();
   modelRoot.matrixAutoUpdate = false;
 
-  // Initial model orientation
-
   const orientationGroup = new THREE.Group();
-
-  orientationGroup.rotation.x =
-    INITIAL_MODEL_TILT;
-
+  orientationGroup.rotation.x = INITIAL_MODEL_TILT;
   modelRoot.add(orientationGroup);
 
-  // User rotation, tilt and zoom
-
   const controlGroup = new THREE.Group();
-
   controlGroup.scale.setScalar(MODEL_SCALE);
-
   orientationGroup.add(controlGroup);
   controlGroup.add(model);
-
-  // Animation
 
   let mixer = null;
 
@@ -358,21 +313,17 @@ async function prepareScene(targetIndex) {
     controlGroup,
     mixer,
     anchor: anchors[targetIndex],
-
     zoom: 1,
-
     opacity: 1,
     fadeFrom: 1,
     fadeTo: 1,
     fadeElapsed: 0,
-
     fading: false,
     attached: false,
     followTarget: false
   };
 
   sceneStates.set(targetIndex, state);
-
   return state;
 }
 
@@ -393,17 +344,11 @@ function updateFades(delta) {
 
     state.fadeElapsed += delta;
 
-    const progress = Math.min(
-      state.fadeElapsed / FADE_DURATION,
-      1
-    );
-
-    const eased =
-      progress * progress * (3 - 2 * progress);
+    const progress = Math.min(state.fadeElapsed / FADE_DURATION, 1);
+    const eased = progress * progress * (3 - 2 * progress);
 
     state.opacity =
-      state.fadeFrom +
-      (state.fadeTo - state.fadeFrom) * eased;
+      state.fadeFrom + (state.fadeTo - state.fadeFrom) * eased;
 
     setModelOpacity(state.model, state.opacity);
 
@@ -434,8 +379,6 @@ async function switchScene(targetIndex) {
   try {
     const nextState = await prepareScene(targetIndex);
 
-    // Check whether the marker is still visible.
-
     if (
       !isRunning ||
       requestedTarget !== targetIndex ||
@@ -444,29 +387,21 @@ async function switchScene(targetIndex) {
       return;
     }
 
-    // Fade out previous scene.
-
     if (
       activeTarget !== null &&
       activeTarget !== targetIndex
     ) {
-      const previousState =
-        sceneStates.get(activeTarget);
-
+      const previousState = sceneStates.get(activeTarget);
       if (previousState) {
         previousState.followTarget = false;
         startFade(previousState, 0);
       }
     }
 
-    // Attach new model.
-
     if (!nextState.attached) {
       scene.add(nextState.modelRoot);
       nextState.attached = true;
     }
-
-    // Reset rotation and zoom.
 
     resetModelControls(nextState);
 
@@ -481,13 +416,8 @@ async function switchScene(targetIndex) {
 
     playNarration(targetIndex);
 
-    statusText.textContent =
-      `Displaying Scene ${targetIndex + 1}`;
-
-    console.log(
-      `Switched to Scene ${targetIndex + 1}.`
-    );
-
+    statusText.textContent = `Displaying Scene ${targetIndex + 1}`;
+    console.log(`Switched to Scene ${targetIndex + 1}.`);
   } catch (error) {
     console.error("Scene loading error:", error);
 
@@ -496,14 +426,13 @@ async function switchScene(targetIndex) {
     }
 
     statusText.textContent =
-      `Unable to load Scene ${targetIndex + 1}. Check the model URL and connection.`;
+      `Unable to load Scene ${targetIndex + 1}. Check the model URL, Draco decoder, and connection.`;
   }
 }
 
 // ======================================================
 // 11. TARGET DETECTION
 // ======================================================
-
 
 function handleTargetFound(targetIndex) {
   const sceneNumber = targetIndex + 1;
@@ -543,9 +472,7 @@ function handleTargetFound(targetIndex) {
 function handleTargetLost(targetIndex) {
   detectedTargets.delete(targetIndex);
 
-  console.log(
-    `Story page lost: ${targetIndex + 1}`
-  );
+  console.log(`Story page lost: ${targetIndex + 1}`);
 
   if (
     activeTarget !== targetIndex &&
@@ -558,9 +485,7 @@ function handleTargetLost(targetIndex) {
     requestedTarget = null;
   }
 
-  const previousState =
-    sceneStates.get(targetIndex);
-
+  const previousState = sceneStates.get(targetIndex);
   if (previousState) {
     previousState.followTarget = false;
     startFade(previousState, 0);
@@ -573,8 +498,7 @@ function handleTargetLost(targetIndex) {
   stopNarration();
   clearPointerState();
 
-  statusText.textContent =
-    "Point your camera at a story page.";
+  statusText.textContent = "Point your camera at a story page.";
 }
 
 // ======================================================
@@ -582,25 +506,18 @@ function handleTargetLost(targetIndex) {
 // ======================================================
 
 function pointerDistance(a, b) {
-  return Math.hypot(
-    a.x - b.x,
-    a.y - b.y
-  );
+  return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
 function getActiveState() {
   if (activeTarget === null) return null;
-
   return sceneStates.get(activeTarget) ?? null;
 }
-
-// Finger / mouse pressed
 
 function onPointerDown(event) {
   if (!isRunning || activeTarget === null) return;
 
   event.preventDefault();
-  // Retry narration after a direct user tap.
   if (narrationNeedsTap && activeTarget !== null) {
     playNarration(activeTarget);
   }
@@ -617,34 +534,21 @@ function onPointerDown(event) {
   });
 
   if (activePointers.size === 2) {
-    const [a, b] =
-      Array.from(activePointers.values());
-
-    previousPinchDistance =
-      pointerDistance(a, b);
+    const [a, b] = Array.from(activePointers.values());
+    previousPinchDistance = pointerDistance(a, b);
   }
 }
-
-// Finger / mouse movement
 
 function onPointerMove(event) {
   if (!activePointers.has(event.pointerId)) return;
 
   event.preventDefault();
 
-  const previous =
-    activePointers.get(event.pointerId);
-
-  const current = {
-    x: event.clientX,
-    y: event.clientY
-  };
-
+  const previous = activePointers.get(event.pointerId);
+  const current = { x: event.clientX, y: event.clientY };
   const state = getActiveState();
 
   if (!state) return;
-
-  // One finger: rotate and tilt.
 
   if (activePointers.size === 1) {
     if (ignoreNextPointerMove) {
@@ -656,44 +560,26 @@ function onPointerMove(event) {
     const deltaX = current.x - previous.x;
     const deltaY = current.y - previous.y;
 
-    state.controlGroup.rotation.y -=
-      deltaX * ROTATION_SENSITIVITY;
-
-    state.controlGroup.rotation.x =
-      THREE.MathUtils.clamp(
-        state.controlGroup.rotation.x +
-          deltaY * ROTATION_SENSITIVITY,
-        MIN_TILT,
-        MAX_TILT
-      );
-  }
-
-  // Two fingers: pinch to zoom.
-
-  else if (activePointers.size === 2) {
+    state.controlGroup.rotation.y -= deltaX * ROTATION_SENSITIVITY;
+    state.controlGroup.rotation.x = THREE.MathUtils.clamp(
+      state.controlGroup.rotation.x + deltaY * ROTATION_SENSITIVITY,
+      MIN_TILT,
+      MAX_TILT
+    );
+  } else if (activePointers.size === 2) {
     activePointers.set(event.pointerId, current);
 
-    const [a, b] =
-      Array.from(activePointers.values());
-
+    const [a, b] = Array.from(activePointers.values());
     const distance = pointerDistance(a, b);
 
-    if (
-      previousPinchDistance !== null &&
-      previousPinchDistance > 0
-    ) {
-      const change =
-        distance - previousPinchDistance;
-
+    if (previousPinchDistance !== null && previousPinchDistance > 0) {
+      const change = distance - previousPinchDistance;
       state.zoom = THREE.MathUtils.clamp(
         state.zoom + change * ZOOM_SENSITIVITY,
         MIN_ZOOM,
         MAX_ZOOM
       );
-
-      state.controlGroup.scale.setScalar(
-        MODEL_SCALE * state.zoom
-      );
+      state.controlGroup.scale.setScalar(MODEL_SCALE * state.zoom);
     }
 
     previousPinchDistance = distance;
@@ -703,47 +589,20 @@ function onPointerMove(event) {
   activePointers.set(event.pointerId, current);
 }
 
-// Finger / mouse released
-
 function onPointerEnd(event) {
   activePointers.delete(event.pointerId);
-
   previousPinchDistance = null;
-
-  // Prevent a sudden jump when returning from
-  // two-finger zoom to one-finger rotation.
 
   if (activePointers.size === 1) {
     ignoreNextPointerMove = true;
   }
 }
 
-container.addEventListener(
-  "pointerdown",
-  onPointerDown,
-  { passive: false }
-);
-
-container.addEventListener(
-  "pointermove",
-  onPointerMove,
-  { passive: false }
-);
-
-container.addEventListener(
-  "pointerup",
-  onPointerEnd
-);
-
-container.addEventListener(
-  "pointercancel",
-  onPointerEnd
-);
-
-container.addEventListener(
-  "lostpointercapture",
-  onPointerEnd
-);
+container.addEventListener("pointerdown", onPointerDown, { passive: false });
+container.addEventListener("pointermove", onPointerMove, { passive: false });
+container.addEventListener("pointerup", onPointerEnd);
+container.addEventListener("pointercancel", onPointerEnd);
+container.addEventListener("lostpointercapture", onPointerEnd);
 
 // ======================================================
 // 13. START AR
@@ -754,9 +613,7 @@ async function startAR() {
 
   startButton.disabled = true;
   stopButton.style.display = "none";
-
-  statusText.textContent =
-    "Preparing AR experience...";
+  statusText.textContent = "Preparing AR experience...";
 
   try {
     if (!window.MINDAR || !window.MINDAR.IMAGE) {
@@ -774,95 +631,65 @@ async function startAR() {
 
     activeTarget = null;
     requestedTarget = null;
-
     clearPointerState();
 
-    mindarThree =
-      new window.MINDAR.IMAGE.MindARThree({
-        container: container,
-        imageTargetSrc: TARGET_FILE,
-        maxTrack: 1
-      });
+    mindarThree = new window.MINDAR.IMAGE.MindARThree({
+      container: container,
+      imageTargetSrc: TARGET_FILE,
+      maxTrack: 1
+    });
 
     renderer = mindarThree.renderer;
     scene = mindarThree.scene;
 
-    // Lighting
+    renderer.setClearColor(0x000000, 0);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
-    const ambientLight =
-      new THREE.AmbientLight(0xffffff, 2);
-
+    const ambientLight = new THREE.AmbientLight(0xffffff, 2);
     scene.add(ambientLight);
 
-    const directionalLight =
-      new THREE.DirectionalLight(0xffffff, 2);
-
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 2);
     directionalLight.position.set(1, 2, 3);
-
     scene.add(directionalLight);
 
-    // Twelve story-page anchors
-    
     for (let i = 0; i < TARGET_COUNT; i++) {
       const anchor = mindarThree.addAnchor(i);
-    
+
       anchor.onTargetFound = () => {
         handleTargetFound(i);
       };
-    
+
       anchor.onTargetLost = () => {
         handleTargetLost(i);
       };
-    
+
       anchors.push(anchor);
     }
-    
+
     clock = new THREE.Clock();
-
-   statusText.textContent = "Opening camera...";
-
-    // Set this before starting the camera so target callbacks
-    // are not ignored during startup.
+    statusText.textContent = "Opening camera...";
     isRunning = true;
-    
+
     await mindarThree.start();
-    
+
     startButton.style.display = "none";
     stopButton.style.display = "inline-block";
-    
-    statusText.textContent =
-      "Camera ready. Point at a story page.";
-
-    // Render loop
+    statusText.textContent = "Camera ready. Point at a story page.";
 
     renderer.setAnimationLoop(() => {
-      const delta = Math.min(
-        clock.getDelta(),
-        0.05
-      );
+      const delta = Math.min(clock.getDelta(), 0.05);
 
       scene.updateMatrixWorld(true);
 
       sceneStates.forEach((state) => {
-        // Keep model attached to its marker.
-
         if (
           state.followTarget &&
           detectedTargets.has(state.targetIndex)
         ) {
-          state.anchor.group.updateWorldMatrix(
-            true,
-            false
-          );
-
-          state.modelRoot.matrix.copy(
-            state.anchor.group.matrixWorld
-          );
-
+          state.anchor.group.updateWorldMatrix(true, false);
+          state.modelRoot.matrix.copy(state.anchor.group.matrixWorld);
           state.modelRoot.matrixWorldNeedsUpdate = true;
         }
-
-        // Keep animations running.
 
         if (
           state.mixer &&
@@ -873,34 +700,23 @@ async function startAR() {
       });
 
       updateFades(delta);
-
-      renderer.render(
-        scene,
-        mindarThree.camera
-      );
+      renderer.render(scene, mindarThree.camera);
     });
-
   } catch (error) {
     console.error("AR ERROR:", error);
-
-    statusText.textContent =
-      `Error: ${error.message}`;
+    statusText.textContent = `Error: ${error.message}`;
 
     if (mindarThree) {
       try {
         mindarThree.renderer.setAnimationLoop(null);
         await mindarThree.stop();
       } catch (cleanupError) {
-        console.error(
-          "AR cleanup error:",
-          cleanupError
-        );
+        console.error("AR cleanup error:", cleanupError);
       }
     }
 
     mindarThree = null;
     isRunning = false;
-
     renderer = null;
     scene = null;
     clock = null;
@@ -912,7 +728,6 @@ async function startAR() {
 
     activeTarget = null;
     requestedTarget = null;
-
     clearPointerState();
 
     startButton.disabled = false;
@@ -959,9 +774,7 @@ async function stopAR() {
   startButton.style.display = "inline-block";
   stopButton.style.display = "none";
 
-  statusText.textContent =
-    "AR stopped. You can start again.";
-
+  statusText.textContent = "AR stopped. You can start again.";
   console.log("AR stopped.");
 }
 

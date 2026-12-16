@@ -99,14 +99,14 @@ if (pageTitle) pageTitle.textContent = `Scene ${sceneLabel}`;
 if (sceneTitle) sceneTitle.textContent = `Scene ${sceneNumber}`;
 if (sceneBadge) sceneBadge.textContent = `SCENE ${sceneLabel} / 12`;
 
+const activeLang = ["en", "ms", "kd"].includes(language) ? language : "en";
+
 function updateLanguage(selectedLanguage) {
   const copy = languageLabels[selectedLanguage] || languageLabels.en;
 
-  if (pageSubtitle) {
-    pageSubtitle.textContent = copy.subtitle;
-  }
+  if (pageSubtitle) pageSubtitle.textContent = copy.subtitle;
 
-  if (messageText && (!modelViewer || !modelViewer.src)) {
+  if (messageText && (!modelViewer || !modelViewer.getAttribute("src"))) {
     messageText.textContent = copy.placeholder;
   }
 }
@@ -116,13 +116,18 @@ function updateLanguage(selectedLanguage) {
 // LANGUAGE SELECTION
 // =========================================
 
-const activeLang = ["en", "ms", "kd"].includes(language) ? language : "en";
-
 if (languageSelect) {
   languageSelect.value = activeLang;
-}
 
-updateLanguage(activeLang);
+  languageSelect.addEventListener("change", () => {
+    params.set("lang", languageSelect.value);
+    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    window.history.replaceState({}, "", newUrl);
+
+    updateLanguage(languageSelect.value);
+    updateNavigationLinks();
+  });
+}
 
 function updateNavigationLinks() {
   const selectedLanguage = languageSelect ? languageSelect.value : activeLang;
@@ -138,38 +143,40 @@ function updateNavigationLinks() {
   }
 }
 
-if (languageSelect) {
-  languageSelect.addEventListener("change", () => {
-    params.set("lang", languageSelect.value);
-    const newUrl = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState({}, "", newUrl);
-
-    updateLanguage(languageSelect.value);
-    updateNavigationLinks();
-  });
-}
-
+updateLanguage(activeLang);
 updateNavigationLinks();
 
 
 // =========================================
-// LOAD 3D MODEL
+// LOAD 3D MODEL (AFTER CUSTOM ELEMENT UPGRADES)
 // =========================================
 
 const modelUrl = params.get("model") || SCENE_MODELS[sceneNumber];
 const currentCopy = languageLabels[activeLang] || languageLabels.en;
 
-if (modelViewer && modelUrl) {
-  if (modelMessage) modelMessage.classList.remove("hidden");
-  if (messageTitle) messageTitle.textContent = `Scene ${sceneNumber}`;
-  if (messageText) messageText.textContent = currentCopy.loading;
-  modelViewer.src = modelUrl;
-} else if (modelMessage) {
-  modelMessage.classList.remove("hidden");
-  if (messageTitle) messageTitle.textContent = "Scene model not connected yet";
-  if (messageText) {
-    messageText.textContent = "Upload the GLB to Cloudflare R2, then paste its public URL into js/viewer.js.";
+function initModelSource() {
+  if (!modelViewer) return;
+
+  if (modelUrl) {
+    if (modelMessage) modelMessage.classList.remove("hidden");
+    if (messageTitle) messageTitle.textContent = `Scene ${sceneNumber}`;
+    if (messageText) messageText.textContent = currentCopy.loading;
+    modelViewer.src = modelUrl;
+  } else if (modelMessage) {
+    modelMessage.classList.remove("hidden");
+    if (messageTitle) messageTitle.textContent = "Scene model not connected yet";
+    if (messageText) {
+      messageText.textContent = "Upload the GLB to Cloudflare R2, then paste its public URL into js/viewer.js.";
+    }
   }
+}
+
+if (modelViewer && window.customElements) {
+  customElements.whenDefined("model-viewer").then(() => {
+    initModelSource();
+  });
+} else {
+  initModelSource();
 }
 
 
@@ -204,28 +211,21 @@ function setupAnimations() {
   modelViewer.play();
   animationPlaying = true;
   animationButton.textContent = "Ⅱ Pause animation";
-  console.log(`Scene ${sceneNumber}: animation started.`, animations);
 }
 
 if (modelViewer) {
   modelViewer.addEventListener("load", () => {
     console.log("Model loaded:", modelViewer.src);
-    if (modelMessage) {
-      modelMessage.classList.add("hidden");
-    }
+    if (modelMessage) modelMessage.classList.add("hidden");
     setupAnimations();
   });
 
   modelViewer.addEventListener("error", (event) => {
     console.error("Model loading error:", event);
-    if (modelMessage) {
-      modelMessage.classList.remove("hidden");
-    }
-    if (messageTitle) {
-      messageTitle.textContent = "Unable to load this model";
-    }
+    if (modelMessage) modelMessage.classList.remove("hidden");
+    if (messageTitle) messageTitle.textContent = "Unable to load this model";
     if (messageText) {
-      messageText.textContent = "Check the GLB URL, Draco support, or R2 CORS settings and try again.";
+      messageText.textContent = "Check the GLB URL, Draco decoder files, or R2 CORS settings.";
     }
     if (animationButton) {
       animationButton.hidden = false;
@@ -237,9 +237,7 @@ if (modelViewer) {
 
 if (animationButton) {
   animationButton.addEventListener("click", () => {
-    if (!modelViewer || !modelViewer.availableAnimations || !modelViewer.availableAnimations.length) {
-      return;
-    }
+    if (!modelViewer?.availableAnimations?.length) return;
 
     if (animationPlaying) {
       modelViewer.pause();
@@ -319,50 +317,54 @@ const NARRATION_VOLUME = {
   dusun: 1.0
 };
 
-function getSelectedNarrationLang() {
-  return narrationLanguage ? narrationLanguage.value : "bm";
+function getAudioUrlForLang(langCode) {
+  const audioSceneNumber = String(sceneNumber).padStart(2, "0");
+  return `${AUDIO_BASE}scene${audioSceneNumber}-${langCode}.mp3`;
 }
 
-function playNarration() {
-  const langCode = getSelectedNarrationLang();
-  // Change to `scene${sceneNumber}-${langCode}.mp3` if your R2 files are not zero-padded
-  const audioURL = `${AUDIO_BASE}scene${sceneLabel}-${langCode}.mp3`;
+function playNarration({ preservePosition = false } = {}) {
+  const langCode = narrationLanguage ? narrationLanguage.value : "bm";
+  const audioURL = getAudioUrlForLang(langCode);
+  const resumeTime = preservePosition ? narrationAudio.currentTime : 0;
 
   narrationAudio.pause();
-  narrationAudio.currentTime = 0;
   narrationAudio.src = audioURL;
   narrationAudio.volume = NARRATION_VOLUME[langCode] ?? 0.8;
   narrationAudio.load();
 
-  console.log("Attempting narration:", audioURL);
+  if (preservePosition && resumeTime > 0) {
+    narrationAudio.addEventListener(
+      "loadedmetadata",
+      () => {
+        narrationAudio.currentTime = Math.min(resumeTime, narrationAudio.duration || resumeTime);
+        narrationAudio.play().catch((error) => console.error("Narration playback failed:", error));
+      },
+      { once: true }
+    );
+    return;
+  }
 
-  narrationAudio.play()
-    .then(() => {
-      console.log("Narration playing:", audioURL);
-    })
-    .catch((error) => {
-      console.error("Narration playback failed:", error);
-    });
+  narrationAudio.currentTime = 0;
+  narrationAudio.play().catch((error) => console.error("Narration playback failed:", error));
 }
 
 if (narrationLanguage) {
   narrationLanguage.addEventListener("change", () => {
+    const langCode = narrationLanguage.value;
+    narrationAudio.volume = NARRATION_VOLUME[langCode] ?? 0.8;
+
     if (!narrationAudio.paused) {
-      playNarration();
+      playNarration({ preservePosition: true });
     }
   });
 }
 
 if (playNarrationButton) {
-  playNarrationButton.addEventListener("click", () => {
-    playNarration();
-  });
+  playNarrationButton.addEventListener("click", () => playNarration({ preservePosition: false }));
 }
 
 if (pauseNarrationButton) {
-  pauseNarrationButton.addEventListener("click", () => {
-    narrationAudio.pause();
-  });
+  pauseNarrationButton.addEventListener("click", () => narrationAudio.pause());
 }
 
 if (stopNarrationButton) {
