@@ -31,7 +31,7 @@ const TARGET_COUNT = 12;
 // MindAR target width is 1 unit; fit each model's longest axis to 90%.
 const MODEL_TARGET_SIZE = 1.5;
 const MIN_ZOOM = 0.5;
-const MAX_ZOOM = 5;
+const MAX_ZOOM = 8;
 const ZOOM_SENSITIVITY = 0.003;
 const ROTATION_SENSITIVITY = 0.008;
 const MIN_TILT = -1.2;
