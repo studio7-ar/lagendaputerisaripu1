@@ -29,7 +29,7 @@ const SCENE_MODELS = {
 
 const TARGET_COUNT = 12;
 // MindAR target width is 1 unit; fit each model's longest axis to 90%.
-const MODEL_TARGET_SIZE = 0.9;
+const MODEL_TARGET_SIZE = 1;
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 3;
 const ZOOM_SENSITIVITY = 0.003;
