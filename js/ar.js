@@ -49,12 +49,23 @@ const INITIAL_MODEL_TILT = Math.PI / 2;
 const container = document.querySelector("#ar-container");
 const startButton = document.querySelector("#start-button");
 const stopButton = document.querySelector("#stop-button");
+const zoomControls = document.querySelector("#zoom-controls");
+const zoomInButton = document.querySelector("#zoom-in-button");
+const zoomOutButton = document.querySelector("#zoom-out-button");
 const statusText = document.querySelector("#status");
 
 const languageButtons =
   document.querySelectorAll(".language-button");
 
-if (!container || !startButton || !stopButton || !statusText) {
+if (
+  !container ||
+  !startButton ||
+  !stopButton ||
+  !zoomControls ||
+  !zoomInButton ||
+  !zoomOutButton ||
+  !statusText
+) {
   throw new Error(
     "AR HTML elements are missing. Check the required element IDs."
   );
@@ -537,6 +548,18 @@ function getActiveState() {
   return sceneStates.get(activeTarget) ?? null;
 }
 
+function setModelZoom(state, zoom) {
+  state.zoom = THREE.MathUtils.clamp(zoom, MIN_ZOOM, MAX_ZOOM);
+  state.controlGroup.scale.setScalar(state.zoom);
+}
+
+function changeActiveModelZoom(factor) {
+  const state = getActiveState();
+  if (!state) return;
+
+  setModelZoom(state, state.zoom * factor);
+}
+
 function onPointerDown(event) {
   if (!isRunning || activeTarget === null) return;
 
@@ -597,12 +620,10 @@ function onPointerMove(event) {
 
     if (previousPinchDistance !== null && previousPinchDistance > 0) {
       const change = distance - previousPinchDistance;
-      state.zoom = THREE.MathUtils.clamp(
-        state.zoom + change * ZOOM_SENSITIVITY,
-        MIN_ZOOM,
-        MAX_ZOOM
+      setModelZoom(
+        state,
+        state.zoom + change * ZOOM_SENSITIVITY
       );
-      state.controlGroup.scale.setScalar(state.zoom);
     }
 
     previousPinchDistance = distance;
@@ -697,6 +718,7 @@ async function startAR() {
 
     startButton.style.display = "none";
     stopButton.style.display = "inline-block";
+    zoomControls.style.display = "flex";
     statusText.textContent = "Camera ready. Point at a story page.";
 
     renderer.setAnimationLoop(() => {
@@ -756,6 +778,7 @@ async function startAR() {
     startButton.disabled = false;
     startButton.style.display = "inline-block";
     stopButton.style.display = "none";
+    zoomControls.style.display = "none";
   }
 }
 
@@ -796,6 +819,7 @@ async function stopAR() {
   startButton.disabled = false;
   startButton.style.display = "inline-block";
   stopButton.style.display = "none";
+  zoomControls.style.display = "none";
 
   statusText.textContent = "AR stopped. You can start again.";
   console.log("AR stopped.");
@@ -807,5 +831,7 @@ async function stopAR() {
 
 startButton.addEventListener("click", startAR);
 stopButton.addEventListener("click", stopAR);
+zoomInButton.addEventListener("click", () => changeActiveModelZoom(1.2));
+zoomOutButton.addEventListener("click", () => changeActiveModelZoom(1 / 1.2));
 
 console.log("Puteri Saripu AR script loaded successfully.");
