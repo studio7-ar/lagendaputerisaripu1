@@ -52,6 +52,7 @@ const stopButton = document.querySelector("#stop-button");
 const zoomControls = document.querySelector("#zoom-controls");
 const zoomInButton = document.querySelector("#zoom-in-button");
 const zoomOutButton = document.querySelector("#zoom-out-button");
+const resetModelButton = document.querySelector("#reset-model-button");
 const statusText = document.querySelector("#status");
 
 const languageButtons =
@@ -64,6 +65,7 @@ if (
   !zoomControls ||
   !zoomInButton ||
   !zoomOutButton ||
+  !resetModelButton ||
   !statusText
 ) {
   throw new Error(
@@ -560,6 +562,13 @@ function changeActiveModelZoom(factor) {
   setModelZoom(state, state.zoom * factor);
 }
 
+function resetActiveModelControls() {
+  const state = getActiveState();
+  if (!state) return;
+
+  resetModelControls(state);
+}
+
 function onPointerDown(event) {
   if (!isRunning || activeTarget === null) return;
 
@@ -833,5 +842,6 @@ startButton.addEventListener("click", startAR);
 stopButton.addEventListener("click", stopAR);
 zoomInButton.addEventListener("click", () => changeActiveModelZoom(1.2));
 zoomOutButton.addEventListener("click", () => changeActiveModelZoom(1 / 1.2));
+resetModelButton.addEventListener("click", resetActiveModelControls);
 
 console.log("Puteri Saripu AR script loaded successfully.");
