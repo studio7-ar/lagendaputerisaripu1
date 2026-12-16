@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Puteri Saripu AR</title>
+
+  <style>
+    #ar-container {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      overflow: hidden;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: Arial, sans-serif;
+    }
+
+    #ar-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    #ar-container video,
+    #ar-container canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    
+    #ar-container video {
+      object-fit: cover;
+      z-index: 1;
+    }
+    
+    #ar-container canvas {
+      object-fit: contain;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Language selector */
+    #language-controls {
+      position: fixed;
+      z-index: 1000;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      padding: 7px;
+      border-radius: 30px;
+      background: rgba(20, 30, 45, 0.85);
+      backdrop-filter: blur(8px);
+    }
+
+    .language-button {
+      border: none;
+      border-radius: 22px;
+      padding: 10px 16px;
+      background: transparent;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .language-button.active {
+      background: #f5d58b;
+      color: #18263a;
+    }
+
+    .language-button:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Start and stop controls */
+    #start-button,
+    #stop-button {
+      position: fixed;
+      z-index: 1000;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 25px;
+      border: none;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #start-button {
+      background: #f5d58b;
+      color: #18263a;
+    }
+
+    #stop-button {
+      display: none;
+      background: #e87979;
+      color: white;
+    }
+
+    #status {
+      display: none;
+    }
+
+    @media (max-width: 420px) {
+      #language-controls {
+        top: 12px;
+        gap: 3px;
+        padding: 5px;
+      }
+
+      .language-button {
+        padding: 9px 12px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="ar-container"></div>
+
+  <!-- Narration language selector -->
+  <div id="language-controls" aria-label="Narration language">
+
+    <button
+      class="language-button active"
+      data-language="bm"
+      type="button">
+      BM
+    </button>
+
+    <button
+      class="language-button"
+      data-language="bi"
+      type="button">
+      BI
+    </button>
+
+    <button
+      class="language-button"
+      data-language="dusun"
+      type="button">
+      Dusun
+    </button>
+
+  </div>
+
+  <button id="start-button">Start AR</button>
+  <button id="stop-button">Stop AR</button>
+
+  <p id="status" aria-live="polite"></p>
+
+  <script src="./libs/mindar/mindar-image-three.prod.js"></script>
+  <script type="module" src="./js/ar.js"></script>
+
+</body>
+</html>
