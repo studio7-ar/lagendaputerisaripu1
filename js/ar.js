@@ -28,7 +28,8 @@ const SCENE_MODELS = {
 };
 
 const TARGET_COUNT = 12;
-const MODEL_SCALE = 0.1;
+// Base scale for an A5 portrait/landscape marker (about 90% of target width).
+const MODEL_SCALE = 0.18;
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 3;
 const ZOOM_SENSITIVITY = 0.003;
