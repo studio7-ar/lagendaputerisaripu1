@@ -34,7 +34,7 @@ const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 8;
 const ZOOM_SENSITIVITY = 0.003;
 const ROTATION_SENSITIVITY = 0.008;
-const MIN_TILT = -1.2;
+const MIN_TILT = -2.0;
 const MAX_TILT = 1.2;
 const FADE_DURATION = 0.6;
 
