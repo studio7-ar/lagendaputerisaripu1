@@ -5,11 +5,9 @@ const dracoLoader = new DRACOLoader();
 dracoLoader.setDecoderPath("./libs/draco/");
 dracoLoader.preload();
 
-const gltfLoader = new GLTFLoader();
-gltfLoader.setDRACOLoader(dracoLoader);
+const loader = new GLTFLoader();
+loader.setDRACOLoader(dracoLoader);
 
-export function loadGLTF(url, onProgress) {
-  return new Promise((resolve, reject) => {
-    gltfLoader.load(url, resolve, onProgress, reject);
-  });
+export function loadGLTF(path) {
+  return loader.loadAsync(path);
 }
