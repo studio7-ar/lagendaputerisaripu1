@@ -28,7 +28,7 @@ const SCENE_MODELS = {
 };
 
 const TARGET_COUNT = 12;
-const MODEL_SCALE = 0.90;
+const MODEL_SCALE = 1.0;
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 3;
 const ZOOM_SENSITIVITY = 0.003;
