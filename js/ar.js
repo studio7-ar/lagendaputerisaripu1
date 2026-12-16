@@ -28,8 +28,8 @@ const SCENE_MODELS = {
 };
 
 const TARGET_COUNT = 12;
-// Base scale for an A5 portrait/landscape marker (about 90% of target width).
-const MODEL_SCALE = 0.18;
+// MindAR target width is 1 unit; fit each model's longest axis to 90%.
+const MODEL_TARGET_SIZE = 0.9;
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 3;
 const ZOOM_SENSITIVITY = 0.003;
@@ -178,6 +178,30 @@ function prepareModelMaterials(model) {
   });
 }
 
+function createModelFitGroup(model) {
+  model.position.set(0, 0, 0);
+  model.scale.set(1, 1, 1);
+  model.updateMatrixWorld(true);
+
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const largestDimension = Math.max(size.x, size.y, size.z);
+
+  if (!Number.isFinite(largestDimension) || largestDimension <= 0) {
+    throw new Error("Cannot fit a model with empty or invalid dimensions.");
+  }
+
+  const fitScale = MODEL_TARGET_SIZE / largestDimension;
+  const center = bounds.getCenter(new THREE.Vector3());
+  const fitGroup = new THREE.Group();
+
+  fitGroup.scale.setScalar(fitScale);
+  fitGroup.position.copy(center).multiplyScalar(-fitScale);
+  fitGroup.add(model);
+
+  return fitGroup;
+}
+
 function setModelOpacity(model, opacity) {
   model.traverse((object) => {
     if (!object.isMesh || !object.material) return;
@@ -258,7 +282,7 @@ function clearPointerState() {
 function resetModelControls(state) {
   state.controlGroup.rotation.set(0, 0, 0);
   state.zoom = 1;
-  state.controlGroup.scale.setScalar(MODEL_SCALE);
+  state.controlGroup.scale.setScalar(1);
   clearPointerState();
 }
 
@@ -275,9 +299,7 @@ async function prepareScene(targetIndex) {
 
   const gltf = await getModel(targetIndex);
   const model = gltf.scene;
-
-  model.position.set(0, 0, 0);
-  model.scale.set(1, 1, 1);
+  const fitGroup = createModelFitGroup(model);
 
   prepareModelMaterials(model);
 
@@ -289,9 +311,9 @@ async function prepareScene(targetIndex) {
   modelRoot.add(orientationGroup);
 
   const controlGroup = new THREE.Group();
-  controlGroup.scale.setScalar(MODEL_SCALE);
+  controlGroup.scale.setScalar(1);
   orientationGroup.add(controlGroup);
-  controlGroup.add(model);
+  controlGroup.add(fitGroup);
 
   let mixer = null;
 
@@ -580,7 +602,7 @@ function onPointerMove(event) {
         MIN_ZOOM,
         MAX_ZOOM
       );
-      state.controlGroup.scale.setScalar(MODEL_SCALE * state.zoom);
+      state.controlGroup.scale.setScalar(state.zoom);
     }
 
     previousPinchDistance = distance;
