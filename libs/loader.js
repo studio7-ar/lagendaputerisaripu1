@@ -1,5 +1,4 @@
 import { GLTFLoader } from "./three.js-r132/examples/jsm/loaders/GLTFLoader.js";
-import { DRACOLoader } from "./three.js-r132/examples/jsm/loaders/DRACOLoader.js";
 
 const dracoLoader = new DRACOLoader();
 dracoLoader.setDecoderPath("./libs/draco/");
