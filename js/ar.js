@@ -606,9 +606,9 @@ function onPointerMove(event) {
     const deltaX = current.x - previous.x;
     const deltaY = current.y - previous.y;
 
-    state.controlGroup.rotation.y -= deltaX * ROTATION_SENSITIVITY;
+    state.controlGroup.rotation.y += deltaX * ROTATION_SENSITIVITY;
     state.controlGroup.rotation.x = THREE.MathUtils.clamp(
-      state.controlGroup.rotation.x + deltaY * ROTATION_SENSITIVITY,
+      state.controlGroup.rotation.x - deltaY * ROTATION_SENSITIVITY,
       MIN_TILT,
       MAX_TILT
     );
